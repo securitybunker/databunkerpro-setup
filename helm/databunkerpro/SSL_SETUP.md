@@ -25,14 +25,13 @@ SSL termination at the DataBunkerPro application level with automatic self-signe
 Point your domain to the ingress controller's external IP:
 
 ```bash
-# Get the external IP
-EXTERNAL_IP=$(kubectl get service -n ingress-nginx nginx-ingress-ingress-nginx-controller -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-echo "Point your domain to: $EXTERNAL_IP"
+# Find the EXTERNAL-IP of your ingress controller
+kubectl get service -A --field-selector spec.type=LoadBalancer
 ```
 
 Add an A record in your DNS:
 - **Name**: `databunker` (or your preferred subdomain)
-- **Value**: `<EXTERNAL_IP>`
+- **Value**: `<EXTERNAL-IP>` (use a CNAME record if it is a hostname)
 - **TTL**: 300 seconds
 
 ### Step 2: Configure and deploy DataBunkerPro
@@ -40,9 +39,10 @@ Add an A record in your DNS:
 ```yaml
 ingress:
   enabled: true
+  className: traefik  # your controller's IngressClass
   host: "databunker.yourdomain.com"
   annotations:
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"  # your cert-manager issuer
   tls:
     enabled: true
 ```

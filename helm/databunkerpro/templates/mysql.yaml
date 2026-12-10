@@ -37,8 +37,6 @@ spec:
       containers:
         - name: mysql
           image: "{{ .Values.database.internal.mysql.image.repository }}:{{ .Values.database.internal.mysql.image.tag }}"
-          resources:
-            {{- toYaml .Values.database.internal.mysql.resources | nindent 12 }}
           args:
             {{- toYaml .Values.database.internal.mysql.args | nindent 12 }}
           ports:

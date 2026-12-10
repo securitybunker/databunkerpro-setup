@@ -16,10 +16,19 @@ spec:
   ingress:
     # Allow ingress from ingress controller
     {{- if .Values.ingress.enabled }}
+    {{- if not (or .Values.networkPolicy.ingressNamespace .Values.networkPolicy.ingressCIDRs) }}
+    {{- fail "networkPolicy.enabled with ingress.enabled requires networkPolicy.ingressNamespace or networkPolicy.ingressCIDRs" }}
+    {{- end }}
     - from:
+      {{- with .Values.networkPolicy.ingressNamespace }}
       - namespaceSelector:
           matchLabels:
-            name: {{ .Values.networkPolicy.ingressNamespace | default "ingress-nginx" }}
+            kubernetes.io/metadata.name: {{ . }}
+      {{- end }}
+      {{- range .Values.networkPolicy.ingressCIDRs }}
+      - ipBlock:
+          cidr: {{ . }}
+      {{- end }}
       ports:
       - protocol: TCP
         port: {{ .Values.config.databunker.port }}
@@ -28,7 +37,7 @@ spec:
     - from:
       - namespaceSelector:
           matchLabels:
-            name: {{ .Release.Namespace }}
+            kubernetes.io/metadata.name: {{ .Release.Namespace }}
       ports:
       - protocol: TCP
         port: {{ .Values.config.databunker.port }}
@@ -97,7 +106,7 @@ spec:
     - to: []
       ports:
       - protocol: TCP
-        port: {{ .Values.database.externalConfig.port | default (ternary 5432 (ternary 3306 5432 (eq .Values.database.type "mysql"))) }}
+        port: {{ include "databunkerpro.externalDbPort" . }}
     {{- end }}
     # Allow external Redis connections (if configured)
     {{- if and .Values.redis.enabled .Values.redis.external }}

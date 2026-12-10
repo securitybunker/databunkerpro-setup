@@ -70,4 +70,40 @@ Create the name of the database secret to use
 {{- else }}
 {{- include "databunkerpro.fullname" . }}-db
 {{- end }}
-{{- end }} 
+{{- end }}
+
+{{/*
+Base64 value for a secret key: explicit value, else the value already in the cluster, else generated.
+*/}}
+{{- define "databunkerpro.secretValue" -}}
+{{- $secret := lookup "v1" "Secret" .ctx.Release.Namespace .name | default dict }}
+{{- $current := index ($secret.data | default dict) .key }}
+{{- if .value }}
+{{- .value | b64enc }}
+{{- else if $current }}
+{{- $current }}
+{{- else }}
+{{- .generated | b64enc }}
+{{- end }}
+{{- end }}
+
+{{/*
+Name of the wrapping key secret to use
+*/}}
+{{- define "databunkerpro.wrappingKeySecretName" -}}
+{{- (.Values.config.existingSecret).name | default (printf "%s-wrapping-key" (include "databunkerpro.fullname" .)) }}
+{{- end }}
+
+{{/*
+External database port, defaulting by database type
+*/}}
+{{- define "databunkerpro.externalDbPort" -}}
+{{- .Values.database.externalConfig.port | default (ternary 3306 5432 (eq .Values.database.type "mysql")) }}
+{{- end }}
+
+{{/*
+MySQL has no "require" mode and the app ignores unknown ones, so map it to its encrypted equivalent.
+*/}}
+{{- define "databunkerpro.externalMysqlSslMode" -}}
+{{- ternary "skip-verify" .Values.database.externalConfig.sslMode (eq .Values.database.externalConfig.sslMode "require") }}
+{{- end }}

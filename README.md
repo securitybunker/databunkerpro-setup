@@ -329,7 +329,8 @@ helm install databunkerpro databunkerpro/databunkerpro \
   --set database.type=mysql \
   --set database.externalConfig.host=your-rds-mysql-endpoint \
   --set database.externalConfig.user=your-db-user \
-  --set database.externalConfig.password=your-db-password
+  --set database.externalConfig.password=your-db-password \
+  --set database.externalConfig.sslMode=skip-verify
 ```
 
 #### Using Google Cloud SQL
@@ -470,16 +471,45 @@ If you want to use your own SSL certificates instead of auto-generated ones:
 
 ### 🌐 Exposing Databunker Pro via Ingress
 
-To expose Databunker Pro via Ingress, set your custom host parameter:
+The chart works with any Ingress controller. Set `ingress.className` to your controller's IngressClass (`kubectl get ingressclass`), or leave it empty to use the cluster default, and put controller-specific settings in `ingress.annotations`.
 
-```bash
-  --set ingress.host=databunker.your-domain.com
+**Traefik**, with a certificate from cert-manager:
+
+```yaml
+ingress:
+  enabled: true
+  className: traefik
+  host: databunker.your-domain.com
+  annotations:
+    cert-manager.io/cluster-issuer: your-issuer
+  tls:
+    enabled: true
 ```
 
-Make sure to:
-1. Replace `databunker.your-domain.com` with your actual domain
-2. Have an Ingress controller (like NGINX Ingress Controller) installed
-3. Have cert-manager installed if you want automatic SSL/TLS certificate management
+**AWS Load Balancer Controller (ALB)**, with a certificate from ACM:
+
+```yaml
+ingress:
+  enabled: true
+  className: alb
+  host: databunker.your-domain.com
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: your-acm-certificate-arn
+    alb.ingress.kubernetes.io/healthcheck-path: /status
+```
+
+Save the settings to `my-values.yaml` and apply them, keeping your existing configuration:
+
+```bash
+helm upgrade databunkerpro databunkerpro/databunkerpro --reset-then-reuse-values -f my-values.yaml
+```
+
+If `networkPolicy.enabled` is also set, tell it where ingress traffic comes from: `networkPolicy.ingressNamespace` for an in-cluster controller such as Traefik, or `networkPolicy.ingressCIDRs` for an ALB.
+
+> **Upgrading from chart 0.1.0 with ingress enabled:** the chart no longer defaults to nginx, the `letsencrypt-prod` issuer or the `ingress-nginx` namespace. To keep them, set `ingress.className`, the `cert-manager.io/cluster-issuer` annotation and `networkPolicy.ingressNamespace` yourself. Note that the community ingress-nginx controller was retired in March 2026.
 
 #### Using Custom Values File
 
@@ -498,6 +528,20 @@ This approach is recommended when you need to:
 * Configure multiple parameters
 * Maintain consistent configuration across deployments
 * Version control your configuration
+
+### 🔑 Secrets and upgrades
+
+The chart generates the wrapping key and the internal database and Redis passwords on first install and keeps them on upgrade. `helm uninstall` leaves the wrapping key, the database password and the internal database volume in place.
+
+> ⚠️ **Upgrading from chart 0.1.0:** that version regenerated the wrapping key on every `helm upgrade`. Before upgrading, check that the key in the cluster matches the one you saved during setup:
+>
+> ```bash
+> kubectl get secret databunkerpro-wrapping-key -o jsonpath='{.data.wrapping-key}' | base64 -d
+> ```
+>
+> If it differs, restore your saved key with `--set config.wrappingKey=<saved key>`, and do not restart the pods before that.
+
+With Argo CD, or anything else that deploys through `helm template`, the chart cannot see existing secrets. Create them yourself and set `config.existingSecret.name` (key `wrapping-key`), `database.existingSecret.name` and `redis.internal.auth.password`.
 
 ## Configuration
 

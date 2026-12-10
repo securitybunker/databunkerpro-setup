@@ -22,6 +22,10 @@ metadata:
     app.kubernetes.io/component: postgresql
 spec:
   replicas: 1
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       {{- include "databunkerpro.selectorLabels" . | nindent 6 }}
@@ -129,6 +133,7 @@ spec:
         - name: ssl-certs
           secret:
             secretName: {{ .Values.database.internal.postgresql.ssl.secretName }}
+            defaultMode: 0640
         {{- end }}
 ---
 apiVersion: v1
@@ -157,6 +162,8 @@ metadata:
   labels:
     {{- include "databunkerpro.labels" . | nindent 4 }}
     app.kubernetes.io/component: postgresql
+  annotations:
+    helm.sh/resource-policy: keep
 spec:
   accessModes:
     - ReadWriteOnce
