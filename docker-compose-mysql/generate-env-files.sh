@@ -1,5 +1,16 @@
 #!/bin/sh
 
+if [ -f .env/databunker.env ]; then
+  echo "WARNING: .env/databunker.env already exists."
+  echo "Overwriting it replaces the wrapping key and passwords: an existing vault will NOT open without the old key."
+  printf 'Overwrite? [y/N] '
+  read -r answer
+  case "$answer" in
+    y|Y|yes|YES) ;;
+    *) echo; echo "Aborted, nothing was changed."; exit 1 ;;
+  esac
+fi
+
 mkdir -p .env
 
 echo 'generating .env/mysql-root.env'

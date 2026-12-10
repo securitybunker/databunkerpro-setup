@@ -35,6 +35,17 @@
 #   sqlnet.ora. Production/managed TLS: see the Oracle Database backend docs.
 # ---------------------------------------------------------------------------
 
+if [ -f .env/databunker.env ]; then
+  echo "WARNING: .env/databunker.env already exists."
+  echo "Overwriting it replaces the wrapping key and passwords: an existing vault will NOT open without the old key."
+  printf 'Overwrite? [y/N] '
+  read -r answer
+  case "$answer" in
+    y|Y|yes|YES) ;;
+    *) echo; echo "Aborted, nothing was changed."; exit 1 ;;
+  esac
+fi
+
 mkdir -p .env
 
 # Oracle limits passwords to 30 bytes and parses them as identifiers, so use a
