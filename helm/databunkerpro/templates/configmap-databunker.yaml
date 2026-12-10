@@ -6,8 +6,6 @@ metadata:
     {{- include "databunkerpro.labels" . | nindent 4 }}
 data:
   databunker.yaml: |
-    # port: {{ .Values.config.databunker.port }}
-    # logLevel: {{ .Values.config.databunker.logLevel }}
     # Server configurations
     generic:
       # allow to create user object without login
@@ -65,7 +63,7 @@ data:
       default_country: "GB"
     server:
       host: "0.0.0.0"
-      port: 3000
+      port: {{ .Values.config.databunker.port }}
     smtp:
       # You need to get SMTP server to send out email notification for example to allow user login.
       server: "email-smtp-server.com"

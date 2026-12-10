@@ -27,36 +27,15 @@ service:
 
 ingress:
   enabled: false  # Set to true to enable ingress
-  className: nginx
+  className: ""  # e.g. traefik, alb, nginx. Empty uses the cluster default
   # Set host to enable ingress
   # host: chart-example.local
-  annotations:
-    kubernetes.io/ingress.class: nginx
-    # For cert-manager automatic certificate generation
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"  # or your cluster issuer
-    # Alternative: use cert-manager.io/issuer for namespace-scoped issuer
-    # cert-manager.io/issuer: "letsencrypt-prod"
-    # SSL/TLS specific annotations
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/ssl-passthrough: "false"
-    # Security headers
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
-      add_header X-Frame-Options DENY always;
-      add_header X-Content-Type-Options nosniff always;
-      add_header X-XSS-Protection "1; mode=block" always;
+  annotations: {}  # Controller-specific settings, for example:
+    # cert-manager.io/cluster-issuer: "your-issuer"
   # TLS configuration
   tls:
     enabled: false  # Set to true to enable TLS
-    secretName: ""  # Name of the secret containing TLS certificate
-    # Alternative: Let cert-manager create the secret automatically
-    # secretName: "{{ .Release.Name }}-tls"
-    # For multiple hosts
-    # - hosts:
-    #     - host1.example.com
-    #     - host2.example.com
-    #   secretName: host1-host2-tls
+    secretName: ""  # TLS secret name, defaults to <fullname>-ingress-tls (created by cert-manager)
 
 # SSL Configuration for application-level SSL termination
 ssl:
@@ -117,13 +96,13 @@ database:
   # External database configuration
   externalConfig:
     host: ""
-    port: 5432
+    port: ""  # Defaults to 5432 for postgresql, 3306 for mysql
     database: "databunkerdb"
     user: "bunkeruser"
     # make sure to set password
     password: ""
     # ssl mode for external postgresql database: require, verify-ca, verify-full, disable
-    # ssl mode for external mysql database: true, false, skip-verify, preferred
+    # ssl mode for external mysql database: true, false, skip-verify, preferred ("require" means skip-verify)
     sslMode: "require"
 
   # Internal database configuration (used when external: false)
@@ -229,17 +208,19 @@ redis:
 # Network Policy configuration
 networkPolicy:
   enabled: false  # Set to true to enable network policies
-  # Namespace where ingress controller is running (for ingress rules)
-  ingressNamespace: "ingress-nginx"  # Change this to match your ingress controller namespace
+  # Where ingress traffic comes from; set at least one when ingress is also enabled
+  ingressNamespace: ""  # Namespace of an in-cluster controller, e.g. "traefik"
+  ingressCIDRs: []  # Source ranges of an external load balancer (e.g. ALB subnets)
 
 # DatabunkerPro configuration
 config:
   # Wrapping key for encryption
-  wrappingKey: ""  # Will be auto-generated if not set
+  wrappingKey: ""  # Auto-generated on first install if not set, then kept across upgrades
+  # Use your own secret (key: "wrapping-key"). Required with Argo CD or other "helm template" based tools.
+  existingSecret:
+    name: ""
   
   # DatabunkerPro configuration
   databunker:
-    # Default configuration that will be mounted as databunker.yaml
-    # Users can override this in their values
+    # Port the application listens on
     port: 3000
-    logLevel: info
