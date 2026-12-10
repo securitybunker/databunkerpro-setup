@@ -13,7 +13,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: {{ include (print $.Template.BasePath "/configmap-databunker.yaml") . | sha256sum }}
+        checksum/config: {{ include (print $.Template.BasePath "/secret-config.yaml") . | sha256sum }}
         checksum/env: {{ include (print $.Template.BasePath "/configmap-env.yaml") . | sha256sum }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
@@ -62,6 +62,9 @@ spec:
             {{- if .Values.redis.enabled }}
             - name: REDIS_USER_PASS_FILE
               value: "/var/run/secrets/kubernetes.io/serviceaccount/redis-password/password"
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
             {{- end }}
           ports:
             {{- if .Values.ssl.enabled }}
@@ -136,8 +139,8 @@ spec:
             - "/databunker/conf/databunker.yaml"
       volumes:
         - name: config
-          configMap:
-            name: {{ include "databunkerpro.fullname" . }}-config
+          secret:
+            secretName: {{ include "databunkerpro.fullname" . }}-config
         - name: wrapping-key
           secret:
             secretName: {{ include "databunkerpro.wrappingKeySecretName" . }}

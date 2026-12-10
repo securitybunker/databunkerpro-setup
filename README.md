@@ -564,6 +564,30 @@ With Argo CD, or anything else that deploys through `helm template`, the chart c
 
 You can customize the deployment by modifying the values in your Helm installation command or by creating a custom values file.
 
+### Application settings (databunker.yaml)
+
+With Helm, put any `databunker.yaml` setting under `config.databunker`. Settings you leave out keep their [defaults](helm/databunkerpro/files/defaults.yaml). For example, to send email:
+
+```yaml
+config:
+  databunker:
+    smtp:
+      server: smtp.your-company.com
+      port: 587
+      user: user@your-company.com
+      sender: bot@your-company.com
+
+# Read the SMTP password from your own Kubernetes secret
+extraEnv:
+  - name: SMTP_PASS
+    valueFrom:
+      secretKeyRef:
+        name: my-smtp-secret
+        key: password
+```
+
+You can also set `config.databunker.smtp.pass` directly. The chart stores `databunker.yaml` in a Kubernetes secret.
+
 ## ✅ Production Deployment Checklist
 
 Before deploying to production, ensure you have:

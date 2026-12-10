@@ -226,3 +226,18 @@ config:
   databunker:
     # Port the application listens on
     port: 3000
+    # Any databunker.yaml setting can be added here, see files/defaults.yaml for the list:
+    # smtp:
+    #   server: "smtp.your-company.com"
+    #   port: 587
+    #   user: "user@your-company.com"
+    #   pass: "your-password"  # or use extraEnv below
+    #   sender: "bot@your-company.com"
+
+# Extra environment variables for Databunker Pro, e.g. to keep the SMTP password in your own secret:
+extraEnv: []
+  # - name: SMTP_PASS
+  #   valueFrom:
+  #     secretKeyRef:
+  #       name: my-smtp-secret
+  #       key: password
