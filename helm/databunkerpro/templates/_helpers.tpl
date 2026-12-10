@@ -120,3 +120,22 @@ MySQL has no "require" mode and the app ignores unknown ones, so map it to its e
 {{- define "databunkerpro.externalMysqlSslMode" -}}
 {{- ternary "skip-verify" .Values.database.externalConfig.sslMode (eq .Values.database.externalConfig.sslMode "require") }}
 {{- end }}
+
+{{/*
+databunker.yaml: chart defaults with the config.databunker sections on top.
+Not mergeOverwrite, as it ignores false, 0 and empty values.
+*/}}
+{{- define "databunkerpro.config" -}}
+{{- $config := .Files.Get "files/defaults.yaml" | fromYaml }}
+{{- range $section, $settings := omit .Values.config.databunker "port" }}
+{{- if kindIs "map" $settings }}
+{{- $target := get $config $section | default dict }}
+{{- range $key, $value := $settings }}
+{{- $_ := set $target $key $value }}
+{{- end }}
+{{- $_ := set $config $section $target }}
+{{- end }}
+{{- end }}
+{{- $_ := set $config.server "port" .Values.config.databunker.port }}
+{{- toYaml $config }}
+{{- end }}
