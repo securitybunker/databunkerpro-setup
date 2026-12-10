@@ -131,7 +131,7 @@ spec:
           command: ["/databunker/bin/databunkerpro"]
           args:
             - "-db"
-            - "databunkerdb"
+            - {{ include "databunkerpro.databaseName" . | quote }}
             - "-conf"
             - "/databunker/conf/databunker.yaml"
       volumes:
