@@ -3,9 +3,9 @@ entries:
   databunkerpro:
   - apiVersion: v2
     appVersion: 1.0.0
-    created: "2026-12-10T15:56:53.358764137Z"
+    created: "2026-12-10T18:21:27.996490525Z"
     description: A Helm chart for DatabunkerPro - Privacy Vault for Personal Data
-    digest: b74b9f72b4e22d83923d7038f9f9eb8402d1138d7af39273ed11419fd1d8afaa
+    digest: b50f17ccb3a71b3cb05ab17fceafeeb331b0a5e13e51ff6b9128afde21f920e6
     keywords:
     - privacy
     - security
@@ -17,6 +17,6 @@ entries:
     name: databunkerpro
     type: application
     urls:
-    - https://securitybunker.github.io/databunkerpro-setup/databunkerpro-0.3.0.tgz
-    version: 0.3.0
-generated: "2026-12-10T15:56:53.357683173Z"
+    - https://securitybunker.github.io/databunkerpro-setup/databunkerpro-0.3.1.tgz
+    version: 0.3.1
+generated: "2026-12-10T18:21:27.994787347Z"
