@@ -55,6 +55,9 @@ spec:
             {{- else if eq .Values.database.type "mysql" }}
             - name: MYSQL_USER_PASS_FILE
               value: "/var/run/secrets/kubernetes.io/serviceaccount/mysql-password/password"
+            {{- else if eq .Values.database.type "oracle" }}
+            - name: ORACLE_USER_PASS_FILE
+              value: "/var/run/secrets/kubernetes.io/serviceaccount/oracle-password/password"
             {{- end }}
             {{- if .Values.redis.enabled }}
             - name: REDIS_USER_PASS_FILE
@@ -110,6 +113,11 @@ spec:
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount/mysql-password
               readOnly: true
             {{- end }}
+            {{- if eq .Values.database.type "oracle" }}
+            - name: oracle-password
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount/oracle-password
+              readOnly: true
+            {{- end }}
             {{- if eq .Values.database.type "postgresql" }}
             - name: postgres-password
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount/postgres-password
@@ -160,6 +168,14 @@ spec:
         {{- end }}
         {{- if eq .Values.database.type "mysql" }}
         - name: mysql-password
+          secret:
+            secretName: {{ include "databunkerpro.dbSecretName" . }}
+            items:
+              - key: password
+                path: password
+        {{- end }}
+        {{- if eq .Values.database.type "oracle" }}
+        - name: oracle-password
           secret:
             secretName: {{ include "databunkerpro.dbSecretName" . }}
             items:

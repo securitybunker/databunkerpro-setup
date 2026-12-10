@@ -8,7 +8,7 @@ This repository contains Docker Compose projects and a Helm chart for deploying 
 | --- | --- | --- |
 | PostgreSQL | ✅ [`docker-compose-pgsql`](docker-compose-pgsql) | ✅ internal & external |
 | MySQL (Percona 8) | ✅ [`docker-compose-mysql`](docker-compose-mysql) | ✅ internal & external |
-| Oracle Database | ✅ [`docker-compose-oracle`](docker-compose-oracle) | not yet |
+| Oracle Database | ✅ [`docker-compose-oracle`](docker-compose-oracle) | ✅ external |
 
 ## ⚠️ Important: Database Recommendations
 
@@ -305,7 +305,7 @@ kubectl logs -l app.kubernetes.io/component=databunkerpro | grep "Access code"
 
 Then, open ``http://localhost:3000`` in your browser, enter the access code and follow [Generate admin credentials](https://docs.databunker.org/pro/installation/generate-admin-credentials) to finish the setup process.
 
-> **Note:** The Helm chart currently supports PostgreSQL and MySQL. To run Databunker Pro on Kubernetes with Oracle Database, set the `ORACLE_*` variables listed above directly in the pod environment.
+> **Note:** The Helm chart can run PostgreSQL or MySQL for you. Oracle Database must be external, see [Using Oracle Database](#using-oracle-database).
 
 ### 🚀 Recommended: Using External Database
 
@@ -332,6 +332,23 @@ helm install databunkerpro databunkerpro/databunkerpro \
   --set database.externalConfig.password=your-db-password \
   --set database.externalConfig.sslMode=skip-verify
 ```
+
+#### Using Oracle Database
+
+Create the schema user first, see [Oracle Database](#oracle-database) above.
+
+```bash
+helm install databunkerpro databunkerpro/databunkerpro \
+  --set database.external=true \
+  --set database.type=oracle \
+  --set database.externalConfig.host=your-oracle-endpoint \
+  --set database.externalConfig.service=your-service-name \
+  --set database.externalConfig.user=your-db-user \
+  --set database.externalConfig.password=your-db-password \
+  --set database.externalConfig.sslMode=require
+```
+
+This connects over TLS on port 2484. To connect without TLS on port 1521, set `sslMode=disable`.
 
 #### Using Google Cloud SQL
 

@@ -98,7 +98,9 @@ Name of the wrapping key secret to use
 External database port, defaulting by database type
 */}}
 {{- define "databunkerpro.externalDbPort" -}}
-{{- .Values.database.externalConfig.port | default (ternary 3306 5432 (eq .Values.database.type "mysql")) }}
+{{- $cfg := .Values.database.externalConfig }}
+{{- $oraclePort := ternary 1521 2484 (has $cfg.sslMode (list "" "disable" "false")) }}
+{{- $cfg.port | default (get (dict "postgresql" 5432 "mysql" 3306 "oracle" $oraclePort) .Values.database.type) }}
 {{- end }}
 
 {{/*
