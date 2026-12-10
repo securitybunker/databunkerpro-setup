@@ -81,7 +81,7 @@ database:
   # Set to true to use external database (RDS, etc.)
   external: false
 
-  # Database type (postgresql or mysql)
+  # Database type: postgresql, mysql or oracle (oracle requires external: true)
   type: postgresql
 
   # Use existing secret for database passwords (alternative to auto-generated passwords)
@@ -90,19 +90,21 @@ database:
     # If provided, the chart will use this secret instead of generating one
     # Leave empty to auto-generate passwords (default behavior)
     # For MySQL: must contain keys 'password' and 'root-password'
-    # For PostgreSQL: must contain key 'password'
+    # For PostgreSQL and Oracle: must contain key 'password'
     name: ""
 
   # External database configuration
   externalConfig:
     host: ""
-    port: ""  # Defaults to 5432 for postgresql, 3306 for mysql
+    port: ""  # Defaults to 5432 for postgresql, 3306 for mysql, 2484 for oracle (1521 without TLS)
     database: "databunkerdb"
+    service: ""  # Oracle service name, e.g. ORCL or FREEPDB1
     user: "bunkeruser"
     # make sure to set password
     password: ""
     # ssl mode for external postgresql database: require, verify-ca, verify-full, disable
     # ssl mode for external mysql database: true, false, skip-verify, preferred ("require" means skip-verify)
+    # ssl mode for external oracle database: require, disable
     sslMode: "require"
 
   # Internal database configuration (used when external: false)
