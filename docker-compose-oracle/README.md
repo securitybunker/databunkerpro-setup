@@ -6,7 +6,7 @@ Database 23ai Free), plus Redis. It mirrors `docker-compose-pgsql/`.
 
 The Oracle backend is built into the standard Databunker Pro image and is selected
 automatically when `ORACLE_HOST` is set (pure-Go `go-ora` driver — no Oracle
-Instant Client needed). See the docs: [Oracle Database backend](https://databunker.org/pro/installation/oracle-database).
+Instant Client needed). See the docs: [Oracle Database backend](https://docs.databunker.org/pro/installation/oracle-database).
 
 ## Quick start
 
@@ -72,4 +72,4 @@ wallet is enough — the connection is encrypted but the server identity is not
 verified (fine for local dev). If the handshake fails with a cipher error, add
 `SSL_CIPHER_SUITES` to `sqlnet.ora`. For production/managed TLS (AWS RDS option
 group, cipher pinning), see the
-[Oracle Database backend](https://databunker.org/pro/installation/oracle-database) docs.
+[Oracle Database backend](https://docs.databunker.org/pro/installation/oracle-database) docs.

@@ -603,6 +603,6 @@ TRUNCATE TABLE usergroups RESTART IDENTITY;
 ## Additional Resources
 
 * [Databunker Pro Documentation](https://docs.databunker.org/)
-* [Oracle Database backend](https://databunker.org/pro/installation/oracle-database)
+* [Oracle Database backend](https://docs.databunker.org/pro/installation/oracle-database)
 * [Kubernetes Production Best Practices](https://kubernetes.io/docs/concepts/security/)
 * [Database Security Best Practices](https://owasp.org/www-project-top-ten/)
