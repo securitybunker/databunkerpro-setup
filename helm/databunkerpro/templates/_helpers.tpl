@@ -95,6 +95,17 @@ Name of the wrapping key secret to use
 {{- end }}
 
 {{/*
+Database name the application connects to
+*/}}
+{{- define "databunkerpro.databaseName" -}}
+{{- if .Values.database.external }}
+{{- .Values.database.externalConfig.database | default "databunkerdb" }}
+{{- else }}
+{{- (index .Values.database.internal .Values.database.type).auth.database | default "databunkerdb" }}
+{{- end }}
+{{- end }}
+
+{{/*
 External database port, defaulting by database type
 */}}
 {{- define "databunkerpro.externalDbPort" -}}
