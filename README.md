@@ -564,29 +564,38 @@ With Argo CD, or anything else that deploys through `helm template`, the chart c
 
 You can customize the deployment by modifying the values in your Helm installation command or by creating a custom values file.
 
-### Application settings (databunker.yaml)
+### Email (SMTP)
 
-With Helm, put any `databunker.yaml` setting under `config.databunker`. Settings you leave out keep their [defaults](helm/databunkerpro/files/defaults.yaml). For example, to send email, store the SMTP password in a secret:
+Store the SMTP password in a secret:
 
 ```bash
 kubectl create secret generic my-smtp-secret --from-literal=password='your-smtp-password'
 ```
 
-Then add this to `my-values.yaml`:
+Then add the `smtp` section to `my-values.yaml`:
+
+```yaml
+smtp:
+  server: smtp.your-company.com
+  port: 587
+  user: user@your-company.com
+  sender: bot@your-company.com
+  existingSecret:
+    name: my-smtp-secret
+```
+
+The password file requires Databunker Pro 0.14.38 or later.
+
+### Other application settings
+
+With Helm, put any other `databunker.yaml` setting under `config.databunker`. Settings you leave out keep their [defaults](helm/databunkerpro/files/defaults.yaml). For example:
 
 ```yaml
 config:
-  smtpSecret:
-    name: my-smtp-secret
   databunker:
-    smtp:
-      server: smtp.your-company.com
-      port: 587
-      user: user@your-company.com
-      sender: bot@your-company.com
+    versioning:
+      enabled: true
 ```
-
-`config.smtpSecret` requires Databunker Pro 0.14.38 or later. You can also set `config.databunker.smtp.pass` directly; the chart stores `databunker.yaml` in a Kubernetes secret.
 
 ## ✅ Production Deployment Checklist
 

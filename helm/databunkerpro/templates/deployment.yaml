@@ -63,9 +63,21 @@ spec:
             - name: REDIS_USER_PASS_FILE
               value: "/var/run/secrets/kubernetes.io/serviceaccount/redis-password/password"
             {{- end }}
-            {{- if (.Values.config.smtpSecret).name }}
+            {{- with .Values.smtp }}
+            {{- if .server }}
+            - name: SMTP_SERVER
+              value: {{ .server | quote }}
+            - name: SMTP_PORT
+              value: {{ .port | default 587 | toString | quote }}
+            - name: SMTP_USER
+              value: {{ .user | quote }}
+            - name: SMTP_SENDER
+              value: {{ .sender | quote }}
+            {{- if (.existingSecret).name }}
             - name: SMTP_PASS_FILE
               value: "/var/run/secrets/kubernetes.io/serviceaccount/smtp-password/password"
+            {{- end }}
+            {{- end }}
             {{- end }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
@@ -135,7 +147,7 @@ spec:
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount/redis-password
               readOnly: true
             {{- end }}
-            {{- if (.Values.config.smtpSecret).name }}
+            {{- if ((.Values.smtp).existingSecret).name }}
             - name: smtp-password
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount/smtp-password
               readOnly: true
@@ -210,11 +222,11 @@ spec:
               - key: password
                 path: password
         {{- end }}
-        {{- if (.Values.config.smtpSecret).name }}
+        {{- if ((.Values.smtp).existingSecret).name }}
         - name: smtp-password
           secret:
-            secretName: {{ .Values.config.smtpSecret.name }}
+            secretName: {{ .Values.smtp.existingSecret.name }}
             items:
-              - key: {{ .Values.config.smtpSecret.key | default "password" }}
+              - key: {{ .Values.smtp.existingSecret.key | default "password" }}
                 path: password
         {{- end }}

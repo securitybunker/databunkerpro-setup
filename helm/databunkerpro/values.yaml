@@ -222,22 +222,24 @@ config:
   existingSecret:
     name: ""
   
-  # Your own secret with the SMTP password. Requires Databunker Pro 0.14.38 or later.
-  smtpSecret:
-    name: ""
-    key: "password"
-
   # DatabunkerPro configuration
   databunker:
     # Port the application listens on
     port: 3000
     # Any databunker.yaml setting can be added here, see files/defaults.yaml for the list:
-    # smtp:
-    #   server: "smtp.your-company.com"
-    #   port: 587
-    #   user: "user@your-company.com"
-    #   pass: "your-password"  # or use smtpSecret above
-    #   sender: "bot@your-company.com"
+    # versioning:
+    #   enabled: true
+
+# Mail server for login codes and alerts. Leave server empty to disable.
+smtp:
+  server: ""
+  port: 587
+  user: ""
+  sender: ""
+  # Your own secret with the SMTP password. Requires Databunker Pro 0.14.38 or later.
+  existingSecret:
+    name: ""
+    key: "password"
 
 # Extra environment variables for Databunker Pro, for example:
 extraEnv: []
