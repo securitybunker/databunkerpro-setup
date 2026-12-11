@@ -6,7 +6,7 @@ generic:
   create_user_without_access_token: false
   # use separate app tables, default false
   # specify if API call to list users is available (default false)
-  list_users: true  # env: GENERIC_LISTUSERS
+  list_users: true
 notification:
   # url that receives notifications:
   # - bad login
