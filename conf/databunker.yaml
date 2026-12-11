@@ -2,7 +2,7 @@
 # Server configurations
 generic:
   # allow to create user object without login
-  create_user_without_access_token: false  # env: GENERIC_CREATEUSERWITHOUTACCESSTOKEN
+  create_user_without_access_token: false
   # use separate app tables, default false
   # specify if API call to list users is available (default false)
   list_users: true  # env: GENERIC_LISTUSERS
