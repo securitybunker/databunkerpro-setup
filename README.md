@@ -566,27 +566,27 @@ You can customize the deployment by modifying the values in your Helm installati
 
 ### Application settings (databunker.yaml)
 
-With Helm, put any `databunker.yaml` setting under `config.databunker`. Settings you leave out keep their [defaults](helm/databunkerpro/files/defaults.yaml). For example, to send email:
+With Helm, put any `databunker.yaml` setting under `config.databunker`. Settings you leave out keep their [defaults](helm/databunkerpro/files/defaults.yaml). For example, to send email, store the SMTP password in a secret:
+
+```bash
+kubectl create secret generic my-smtp-secret --from-literal=password='your-smtp-password'
+```
+
+Then add this to `my-values.yaml`:
 
 ```yaml
 config:
+  smtpSecret:
+    name: my-smtp-secret
   databunker:
     smtp:
       server: smtp.your-company.com
       port: 587
       user: user@your-company.com
       sender: bot@your-company.com
-
-# Read the SMTP password from your own Kubernetes secret
-extraEnv:
-  - name: SMTP_PASS
-    valueFrom:
-      secretKeyRef:
-        name: my-smtp-secret
-        key: password
 ```
 
-You can also set `config.databunker.smtp.pass` directly. The chart stores `databunker.yaml` in a Kubernetes secret.
+`config.smtpSecret` requires Databunker Pro 0.14.38 or later. You can also set `config.databunker.smtp.pass` directly; the chart stores `databunker.yaml` in a Kubernetes secret.
 
 ## ✅ Production Deployment Checklist
 

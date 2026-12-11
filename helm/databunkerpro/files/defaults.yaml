@@ -58,11 +58,11 @@ server:
   host: "0.0.0.0"
 smtp:
   # You need to get SMTP server to send out email notification for example to allow user login.
-  # server: "smtp.your-company.com"
-  port: 587
-  # user: "user@your-company.com"
-  # pass: ""
-  # sender: "bot@your-company.com"
+  # server: "smtp.your-company.com"  # env: SMTP_SERVER
+  port: 587  # env: SMTP_PORT
+  # user: "user@your-company.com"  # env: SMTP_USER
+  # pass: ""  # env: SMTP_PASS or SMTP_PASS_FILE
+  # sender: "bot@your-company.com"  # env: SMTP_SENDER
 ui:
   logo_link: "/site/img/logo-example.png"
   company_title: "Your company here"
