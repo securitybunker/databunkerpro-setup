@@ -1,0 +1,3 @@
+# Run a fixed Databunker Pro version instead of the latest one
+image:
+  tag: "0.14.38"
