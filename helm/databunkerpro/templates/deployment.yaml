@@ -63,10 +63,6 @@ spec:
             - name: REDIS_USER_PASS_FILE
               value: "/var/run/secrets/kubernetes.io/serviceaccount/redis-password/password"
             {{- end }}
-            {{- if ((.Values.smtp).existingSecret).name }}
-            - name: SMTP_PASS_FILE
-              value: "/var/run/secrets/kubernetes.io/serviceaccount/smtp-password/password"
-            {{- end }}
             {{- with .Values.smtp }}
             {{- if .server }}
             - name: SMTP_SERVER
@@ -77,6 +73,10 @@ spec:
               value: {{ .user | quote }}
             - name: SMTP_SENDER
               value: {{ .sender | quote }}
+            {{- if (.existingSecret).name }}
+            - name: SMTP_PASS_FILE
+              value: "/var/run/secrets/kubernetes.io/serviceaccount/smtp-password/password"
+            {{- end }}
             {{- end }}
             {{- end }}
             {{- with .Values.extraEnv }}
