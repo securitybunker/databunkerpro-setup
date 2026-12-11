@@ -1,0 +1,9 @@
+# Email. Requires Databunker Pro 0.14.38 or later. Create the password secret first:
+#   kubectl create secret generic my-smtp-secret --from-literal=password='your-smtp-password'
+smtp:
+  server: smtp.your-company.com
+  port: 587
+  user: user@your-company.com
+  sender: bot@your-company.com
+  existingSecret:
+    name: my-smtp-secret

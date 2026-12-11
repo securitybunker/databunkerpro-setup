@@ -1,0 +1,9 @@
+# Ingress with a certificate from cert-manager
+ingress:
+  enabled: true
+  className: traefik
+  host: databunker.your-company.com
+  annotations:
+    cert-manager.io/cluster-issuer: your-issuer
+  tls:
+    enabled: true

@@ -3,7 +3,7 @@ replicaCount: 1
 
 image:
   repository: securitybunker/databunkerpro
-  tag: latest
+  tag: latest  # or a fixed version, e.g. "0.14.38"
   #pullPolicy: IfNotPresent
   pullPolicy: Always
 

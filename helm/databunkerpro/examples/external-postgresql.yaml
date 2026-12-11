@@ -1,0 +1,13 @@
+# External PostgreSQL. Create the password secret first:
+#   kubectl create secret generic my-db-secret --from-literal=password='your-db-password'
+database:
+  type: postgresql
+  external: true
+  existingSecret:
+    name: my-db-secret
+  externalConfig:
+    host: db.your-company.com
+    port: 5432
+    database: databunkerdb
+    user: bunkeruser
+    sslMode: "require"

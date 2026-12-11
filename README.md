@@ -562,7 +562,18 @@ With Argo CD, or anything else that deploys through `helm template`, the chart c
 
 ## Configuration
 
+See the [chart README](helm/databunkerpro/README.md) for the main settings and the [example values files](helm/databunkerpro/examples).
+
 You can customize the deployment by modifying the values in your Helm installation command or by creating a custom values file.
+
+### Databunker Pro version
+
+The chart runs the latest version by default. To use a fixed version, add it to `my-values.yaml`:
+
+```yaml
+image:
+  tag: "0.14.38"
+```
 
 ### Email (SMTP)
 

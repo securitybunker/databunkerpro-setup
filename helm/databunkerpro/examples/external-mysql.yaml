@@ -1,0 +1,13 @@
+# External MySQL. Create the password secret first:
+#   kubectl create secret generic my-db-secret --from-literal=password='your-db-password'
+database:
+  type: mysql
+  external: true
+  existingSecret:
+    name: my-db-secret
+  externalConfig:
+    host: db.your-company.com
+    port: 3306
+    database: databunkerdb
+    user: bunkeruser
+    sslMode: "require"
