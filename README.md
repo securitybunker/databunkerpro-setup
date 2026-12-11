@@ -572,9 +572,13 @@ Store the SMTP password in a secret:
 kubectl create secret generic my-smtp-secret --from-literal=password='your-smtp-password'
 ```
 
-Then set the SMTP environment variables in `my-values.yaml`:
+Then set the password secret and the SMTP environment variables in `my-values.yaml`:
 
 ```yaml
+config:
+  smtpSecret:
+    name: my-smtp-secret  # mounted as a file, read through SMTP_PASS_FILE
+
 extraEnv:
   - name: SMTP_SERVER
     value: smtp.your-company.com
@@ -584,12 +588,9 @@ extraEnv:
     value: user@your-company.com
   - name: SMTP_SENDER
     value: bot@your-company.com
-  - name: SMTP_PASS
-    valueFrom:
-      secretKeyRef:
-        name: my-smtp-secret
-        key: password
 ```
+
+The password file requires Databunker Pro 0.14.38 or later.
 
 ### Other application settings
 

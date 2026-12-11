@@ -222,6 +222,11 @@ config:
   existingSecret:
     name: ""
   
+  # Your own secret with the SMTP password, read through SMTP_PASS_FILE. Requires Databunker Pro 0.14.38 or later.
+  smtpSecret:
+    name: ""
+    key: "password"
+
   # DatabunkerPro configuration
   databunker:
     # Port the application listens on
@@ -230,7 +235,7 @@ config:
     # versioning:
     #   enabled: true
 
-# Extra environment variables for Databunker Pro, for example to send email:
+# Extra environment variables for Databunker Pro, for example to send email (password: config.smtpSecret above):
 extraEnv: []
   # - name: SMTP_SERVER
   #   value: smtp.your-company.com
@@ -240,8 +245,3 @@ extraEnv: []
   #   value: user@your-company.com
   # - name: SMTP_SENDER
   #   value: bot@your-company.com
-  # - name: SMTP_PASS
-  #   valueFrom:
-  #     secretKeyRef:
-  #       name: my-smtp-secret
-  #       key: password
