@@ -63,6 +63,10 @@ spec:
             - name: REDIS_USER_PASS_FILE
               value: "/var/run/secrets/kubernetes.io/serviceaccount/redis-password/password"
             {{- end }}
+            {{- if (.Values.config.smtpSecret).name }}
+            - name: SMTP_PASS_FILE
+              value: "/var/run/secrets/kubernetes.io/serviceaccount/smtp-password/password"
+            {{- end }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -129,6 +133,11 @@ spec:
             {{- if .Values.redis.enabled }}
             - name: redis-password
               mountPath: /var/run/secrets/kubernetes.io/serviceaccount/redis-password
+              readOnly: true
+            {{- end }}
+            {{- if (.Values.config.smtpSecret).name }}
+            - name: smtp-password
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount/smtp-password
               readOnly: true
             {{- end }}
           command: ["/databunker/bin/databunkerpro"]
@@ -200,4 +209,12 @@ spec:
             items:
               - key: password
                 path: password
-        {{- end }} 
+        {{- end }}
+        {{- if (.Values.config.smtpSecret).name }}
+        - name: smtp-password
+          secret:
+            secretName: {{ .Values.config.smtpSecret.name }}
+            items:
+              - key: {{ .Values.config.smtpSecret.key | default "password" }}
+                path: password
+        {{- end }}

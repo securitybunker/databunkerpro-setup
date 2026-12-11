@@ -58,11 +58,12 @@ server:
   port: 3000
 smtp:
   # You need to get SMTP server to send out email notification for example to allow user login.
-  server: "email-smtp-server.com"
+  # server: "smtp.your-company.com"
   port: 587
-  user: "user@your-company.com"
-  pass: ""
-  sender: "bot@databunker.your-company.com"
+  # user: "user@your-company.com"
+  # or set the SMTP_PASS or SMTP_PASS_FILE environment variable
+  # pass: ""
+  # sender: "bot@your-company.com"
 ui:
   logo_link: "/site/img/logo-example.png"
   company_title: "Your company here"
