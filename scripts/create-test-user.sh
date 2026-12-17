@@ -5,8 +5,8 @@
 
 XTOKEN=${1:-DEMO}
 DATABUNKER=${DATABUNKER:-http://localhost:3000}
-EMAIL="test@databunker.org"
-PHONE="4444"
+EMAIL="test2@databunker.org"
+PHONE="4445"
 SESSION="84493d20-2ea5-11eb-86f0-2e04ce962524"
 FAILED=0
 
@@ -51,7 +51,7 @@ BYPHONE='"mode":"phone","identity":"'$PHONE'"'
 check ok    "Get user by email"        UserGet '{'$BYEMAIL'}'
 check ok    "Get user by custom index" UserGet '{"mode":"custom","identity":"alex"}'
 check ok    "Update user by phone"     UserUpdate '{'$BYPHONE',"profile":{"first":"Test","last":"Updated"}}'
-check error "Get a non-existing user"  UserGet '{"mode":"email","identity":"test2@databunker.org"}'
+check error "Get a non-existing user"  UserGet '{"mode":"email","identity":"test3@databunker.org"}'
 
 echo "== Legal basis and processing activity"
 # Remove leftovers of an interrupted run.
