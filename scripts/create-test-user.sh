@@ -5,7 +5,7 @@
 
 XTOKEN=${1:-DEMO}
 DATABUNKER=${DATABUNKER:-http://localhost:3000}
-EMAIL="test@securitybunker.io"
+EMAIL="test@databunker.org"
 PHONE="4444"
 SESSION="84493d20-2ea5-11eb-86f0-2e04ce962524"
 FAILED=0
