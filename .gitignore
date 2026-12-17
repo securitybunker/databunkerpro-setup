@@ -1,5 +1,6 @@
 .env
 data
+certs
 databunker.yaml
 .DS_Store
 databunkerpro-*.tgz
