@@ -1,23 +1,47 @@
 #!/bin/bash
+# Get a Let's Encrypt certificate for Databunker Pro and renew it automatically.
+# Run from a docker-compose-* directory: sudo ../scripts/gen-cert.sh vault.your-company.com
 
-DOMAIN=$1
+set -euo pipefail
 
-if [[ -z "$DOMAIN" ]]; then
-  echo "domain argument is missing"
+# Copy the certificate to DIR/certs, readable by the container user (1000), and restart Databunker Pro
+install_cert() {
+  local live=$1 dir=$2
+  mkdir -p "$dir/certs"
+  install -o 1000 -g 1000 -m 444 "$live/fullchain.pem" "$dir/certs/server.cer"
+  install -o 1000 -g 1000 -m 400 "$live/privkey.pem" "$dir/certs/server.key"
+  cd "$dir"
+  if [ -n "$(docker compose ps -q databunkerpro)" ]; then
+    docker compose restart databunkerpro
+  fi
+}
+
+# certbot runs the script this way after each renewal
+if [ "${1:-}" = "--install" ]; then
+  install_cert "$RENEWED_LINEAGE" "$2"
   exit
 fi
 
-apt install -y certbot
+if [ $# -ne 1 ]; then
+  echo "Usage: sudo $0 <domain>" >&2
+  exit 1
+fi
+if [ ! -f docker-compose.yml ]; then
+  echo "Run this script from a docker-compose-* directory." >&2
+  exit 1
+fi
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Run this script with sudo." >&2
+  exit 1
+fi
 
-certbot certonly -d $DOMAIN
+DOMAIN=$1
+SCRIPT=$(realpath "$0")
 
-#Certificate is saved at: /etc/letsencrypt/live/DOMAIN/fullchain.pem
-#Key is saved at:         /etc/letsencrypt/live/DOMAIN/privkey.pem
+command -v certbot >/dev/null || apt-get install -y certbot
 
-mkdir -p certs
-cp /etc/letsencrypt/live/$DOMAIN/fullchain.pem certs/server.cer
-cp /etc/letsencrypt/live/$DOMAIN/privkey.pem certs/server.key
+certbot certonly --standalone --keep-until-expiring --cert-name "$DOMAIN" -d "$DOMAIN" \
+  --deploy-hook "$(printf '%q --install %q' "$SCRIPT" "$PWD")"
 
-chmod 444 certs/server.*
-chmod 400 .env/pg*
-sudo chown 999:0 .env/pg*
+install_cert "/etc/letsencrypt/live/$DOMAIN" "$PWD"
+echo "Certificate installed. Databunker Pro will use https://$DOMAIN:3000"

@@ -183,6 +183,16 @@ docker compose down -v
 
 The `-v` flag removes the named volumes, wiping all database data. Then run `docker compose up -d` to start again. Each project also ships helper scripts: `reload.sh` (restart, keep data), `hard-reset.sh` (wipe the volume and start fresh) and `logs.sh` (follow the Databunker Pro logs).
 
+### HTTPS with Let's Encrypt
+
+On a Linux server with a public domain name and port 80 open to the internet, run this from your `docker-compose-*` directory:
+
+```bash
+sudo ../scripts/gen-cert.sh vault.your-company.com
+```
+
+It gets a certificate, restarts Databunker Pro to use it, and sets up automatic renewal. Databunker Pro is then at `https://vault.your-company.com:3000`.
+
 ### Unattended Installation
 
 The `generate-env-files.sh` scripts do not set a setup key. To enable unattended installation, add your own line to `.env/databunker.env` before the first start:

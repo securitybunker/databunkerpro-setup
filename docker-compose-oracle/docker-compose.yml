@@ -31,6 +31,7 @@ services:
       - .env/databunker.env
     volumes:
       - ../conf/databunker.yaml:/databunker/conf/databunker.yaml
+      - ./certs:/databunker/certs
     entrypoint: /bin/sh
     command: -c "/databunker/bin/databunkerpro -db databunkerdb -conf /databunker/conf/databunker.yaml"
     depends_on:
